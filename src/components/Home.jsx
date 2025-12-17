@@ -1,7 +1,34 @@
 import React from "react";
 import Banner from "./Banner";
 
-const topProducts = [
+const trendingItems = [
+  {
+    id: 1,
+    title: "Trending Denim",
+    image:
+      "https://images.unsplash.com/photo-1520975682031-ae44f8c8c8e3?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: 2,
+    title: "Street Sneakers",
+    image:
+      "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: 3,
+    title: "Viral Beauty Picks",
+    image:
+      "https://images.unsplash.com/photo-1515378791036-0648a3ef77b2?auto=format&fit=crop&w=800&q=80",
+  },
+  {
+    id: 4,
+    title: "Everyday Fashion",
+    image:
+      "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=800&q=80",
+  },
+];
+
+const bestSellers = [
   {
     id: 1,
     name: "Smart Watch",
@@ -27,56 +54,66 @@ const topProducts = [
 
 const Home = () => {
   return (
-    <div className="space-y-16">
+    <div className="space-y-20">
 
-      {/* Banner Section */}
+      {/* BANNER */}
       <Banner />
 
-      {/* Category Section */}
-      <section className="max-w-6xl mx-auto px-6 py-8">
-        <h2 className="text-2xl font-bold text-gray-800 mb-8">
-          Shop by Category
+      {/* TRENDING RIGHT NOW */}
+      <section className="max-w-6xl mx-auto px-6">
+        <h2 className="text-2xl font-bold text-gray-900 mb-6">
+          Trending Right Now 🔥
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {["Fashion", "Beauty", "Shoes"].map((cat) => (
+        <div className="flex gap-6 overflow-x-auto pb-4 scrollbar-hide">
+          {trendingItems.map((item) => (
             <div
-              key={cat}
-              className="bg-white rounded-xl shadow-md p-6 text-center hover:shadow-lg transition"
+              key={item.id}
+              className="min-w-[260px] relative rounded-xl overflow-hidden group cursor-pointer"
             >
-              <h3 className="text-xl font-semibold mb-2">{cat}</h3>
-              <p className="text-gray-600 mb-4">
-                Explore latest {cat.toLowerCase()} collections
+              <img
+                src={item.image}
+                alt={item.title}
+                className="h-72 w-full object-cover group-hover:scale-105 transition duration-500"
+              />
+
+              <div className="absolute inset-0 bg-black/30"></div>
+
+              <p className="absolute bottom-4 left-4 text-white font-semibold text-lg">
+                {item.title}
               </p>
-              <button className="text-purple-600 font-medium hover:underline">
-                View Products →
-              </button>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Top Products */}
+      {/* BEST SELLERS */}
       <section className="max-w-6xl mx-auto px-6 pb-16">
-        <h2 className="text-2xl font-bold text-gray-800 mb-8">
-          Top Products
+        <h2 className="text-2xl font-bold text-gray-900 mb-8">
+          Best Sellers ✨
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-          {topProducts.map((p) => (
+          {bestSellers.map((p) => (
             <div
               key={p.id}
               className="bg-white rounded-xl shadow-md p-4 text-center hover:shadow-lg transition"
             >
-              <div className="h-36 flex items-center justify-center mb-3">
+              <div className="h-40 flex items-center justify-center mb-4">
                 <img
                   src={p.image}
                   alt={p.name}
                   className="h-full object-contain"
                 />
               </div>
-              <p className="font-semibold text-gray-800">{p.name}</p>
-              <p className="text-purple-600 font-bold mt-1">{p.price}</p>
+
+              <p className="font-semibold text-gray-900">
+                {p.name}
+              </p>
+
+              <p className="text-[#B76E79] font-bold mt-1">
+                {p.price}
+              </p>
             </div>
           ))}
         </div>
