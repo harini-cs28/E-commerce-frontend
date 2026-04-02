@@ -2,10 +2,10 @@ import React from "react";
 import { Navigate } from "react-router";
 
 const AdminRoute = ({ children }) => {
-  const isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
-  const role = sessionStorage.getItem("role");
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
 
-  if (!isLoggedIn || role !== "admin") {
+  if (!token || role !== "admin") {
     return <Navigate to="/" replace />;
   }
 

@@ -2,9 +2,9 @@ import React from "react";
 import { Navigate } from "react-router";
 
 const ProtectedRoute = ({ children }) => {
-  const isLoggedIn = sessionStorage.getItem("isLoggedIn") === "true";
+  const token = localStorage.getItem("token");
 
-  if (!isLoggedIn) {
+  if (!token) {
     return <Navigate to="/login" replace />;
   }
 
