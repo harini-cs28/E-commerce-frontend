@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Truck, CheckCircle, Search } from "lucide-react";
+import { Truck, CheckCircle, Search, X } from "lucide-react";
 
 const AdminOrders = () => {
 
@@ -18,7 +18,7 @@ const AdminOrders = () => {
 
       const token = localStorage.getItem("token");
 
-      const res = await fetch("http://localhost:4000/orders/admin", {
+      const res = await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/orders/admin`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -39,7 +39,7 @@ const AdminOrders = () => {
 
     const token = localStorage.getItem("token");
 
-    await fetch(`http://localhost:4000/orders/${id}/status`, {
+    await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/orders/${id}/status`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -140,7 +140,7 @@ const AdminOrders = () => {
 
       <div className="flex gap-3 mb-10">
 
-        {["all", "Placed", "Shipped", "Delivered"].map((s) => (
+        {["all", "Placed", "Processing", "Shipped", "Out for Delivery", "Delivered", "Cancelled"].map((s) => (
 
           <button
             key={s}
@@ -233,8 +233,12 @@ const AdminOrders = () => {
 
                     ${order.orderStatus === "Delivered"
                       ? "bg-green-100 text-green-600"
-                      : order.orderStatus === "Shipped"
+                      : order.orderStatus === "Shipped" || order.orderStatus === "Out for Delivery"
                       ? "bg-blue-100 text-blue-600"
+                      : order.orderStatus === "Processing"
+                      ? "bg-blue-100 text-blue-600"
+                      : order.orderStatus === "Cancelled"
+                      ? "bg-red-100 text-red-600"
                       : "bg-yellow-100 text-yellow-600"
                     }`}>
 
@@ -246,23 +250,77 @@ const AdminOrders = () => {
 
                 <td className="flex justify-center gap-3 py-4">
 
-                  <button
-                    disabled={order.orderStatus !== "Placed"}
-                    onClick={() => updateStatus(order._id, "Shipped")}
-                    className="p-2 bg-blue-100 text-blue-600 rounded-lg
-                    hover:bg-blue-600 hover:text-white transition"
-                  >
-                    <Truck size={16} />
-                  </button>
-
-                  <button
-                    disabled={order.orderStatus === "Delivered"}
-                    onClick={() => updateStatus(order._id, "Delivered")}
-                    className="p-2 bg-green-100 text-green-600 rounded-lg
-                    hover:bg-green-600 hover:text-white transition"
-                  >
-                    <CheckCircle size={16} />
-                  </button>
+                  {order.orderStatus === "Placed" && (
+                    <>
+                      <button
+                        onClick={() => updateStatus(order._id, "Processing")}
+                        className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition"
+                        title="Mark as Processing"
+                      >
+                        <Truck size={16} />
+                      </button>
+                      <button
+                        onClick={() => updateStatus(order._id, "Cancelled")}
+                        className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition"
+                        title="Cancel Order"
+                      >
+                        <X size={16} />
+                      </button>
+                    </>
+                  )}
+                  {order.orderStatus === "Processing" && (
+                    <>
+                      <button
+                        onClick={() => updateStatus(order._id, "Shipped")}
+                        className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition"
+                        title="Mark as Shipped"
+                      >
+                        <Truck size={16} />
+                      </button>
+                      <button
+                        onClick={() => updateStatus(order._id, "Cancelled")}
+                        className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition"
+                        title="Cancel Order"
+                      >
+                        <X size={16} />
+                      </button>
+                    </>
+                  )}
+                  {order.orderStatus === "Shipped" && (
+                    <>
+                      <button
+                        onClick={() => updateStatus(order._id, "Out for Delivery")}
+                        className="p-2 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-600 hover:text-white transition"
+                        title="Out for Delivery"
+                      >
+                        <Truck size={16} />
+                      </button>
+                      <button
+                        onClick={() => updateStatus(order._id, "Cancelled")}
+                        className="p-2 bg-red-100 text-red-600 rounded-lg hover:bg-red-600 hover:text-white transition"
+                        title="Cancel Order"
+                      >
+                        <X size={16} />
+                      </button>
+                    </>
+                  )}
+                  {order.orderStatus === "Out for Delivery" && (
+                    <>
+                      <button
+                        onClick={() => updateStatus(order._id, "Delivered")}
+                        className="p-2 bg-green-100 text-green-600 rounded-lg hover:bg-green-600 hover:text-white transition"
+                        title="Mark as Delivered"
+                      >
+                        <CheckCircle size={16} />
+                      </button>
+                    </>
+                  )}
+                  {order.orderStatus === "Delivered" && (
+                    <span className="text-xs text-green-600 font-medium">Delivered</span>
+                  )}
+                  {order.orderStatus === "Cancelled" && (
+                    <span className="text-xs text-red-600 font-medium">Cancelled</span>
+                  )}
 
                 </td>
 

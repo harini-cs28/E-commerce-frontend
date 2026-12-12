@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 
 const Orders = () => {
   const [orders, setOrders] = useState([]);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchOrders = async () => {
       try {
-        const res = await fetch("http://localhost:4000/orders", {
+        const res = await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/orders`, {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
@@ -36,8 +38,16 @@ const Orders = () => {
 
   /* ⭐ ORDER PROGRESS BAR */
   const OrderProgress = ({ status }) => {
-    const steps = ["Placed", "Shipped", "Delivered"];
+    const steps = ["Placed", "Processing", "Shipped", "Out for Delivery", "Delivered"];
     const activeIndex = steps.indexOf(status);
+    if (activeIndex === -1) {
+      // Cancelled or unknown status
+      return (
+        <div className="flex items-center justify-between mt-4 mb-2">
+          <span className="text-sm text-red-600 font-medium">Cancelled</span>
+        </div>
+      );
+    }
 
     return (
       <div className="flex items-center justify-between mt-4 mb-2">
@@ -112,7 +122,7 @@ const Orders = () => {
         orders.map((order) => (
 
           <div
-            key={order.id}
+            key={order._id}
             className="bg-white border rounded-xl shadow-md p-6 mb-8 hover:shadow-lg transition"
           >
 
@@ -121,28 +131,28 @@ const Orders = () => {
 
               <div>
                 <p className="font-semibold text-black">
-                  Order ID: {order.id}
+                  Order ID: {order._id}
                 </p>
 
                 <p className="text-sm text-gray-500">
-                  {order.orderedAt
-                    ? new Date(order.orderedAt).toLocaleDateString()
+                  {order.createdAt
+                    ? new Date(order.createdAt).toLocaleDateString()
                     : ""}
                 </p>
               </div>
 
               <span
                 className={`px-3 py-1 text-xs rounded-full font-medium ${getStatusColor(
-                  order.status
+                  order.orderStatus
                 )}`}
               >
-                {order.status}
+                {order.orderStatus}
               </span>
 
             </div>
 
             {/* ⭐ ORDER TRACKING */}
-            <OrderProgress status={order.status} />
+            <OrderProgress status={order.orderStatus} />
 
             {/* ORDER ITEMS */}
             {(order.items || []).map((item, index) => (
@@ -166,7 +176,7 @@ const Orders = () => {
                     </p>
 
                     <p className="text-sm text-gray-500">
-                      Qty: {item.quantity}
+                      Qty: {item.qty}
                     </p>
                   </div>
 
@@ -184,7 +194,7 @@ const Orders = () => {
             <div className="mt-4 text-right">
 
               <p className="text-gray-600 text-sm">
-                Subtotal: ₹{order.totalAmount}
+                Subtotal: ₹{order.itemsPrice}
               </p>
 
               <p className="text-gray-600 text-sm">
@@ -198,7 +208,14 @@ const Orders = () => {
             </div>
 
             {/* ACTION BUTTON */}
-            <div className="mt-4 flex justify-end">
+            <div className="mt-4 flex justify-end gap-3">
+
+              <button
+                onClick={() => navigate(`/order-tracking/${order._id}`)}
+                className="px-4 py-2 text-sm rounded-lg border border-black hover:bg-black hover:text-white transition"
+              >
+                Track Order
+              </button>
 
               <button
                 className="px-4 py-2 text-sm rounded-lg border border-black hover:bg-black hover:text-white transition"

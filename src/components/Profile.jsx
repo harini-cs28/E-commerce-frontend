@@ -35,14 +35,24 @@ const Profile = () => {
   /* ================= FETCH PROFILE ================= */
 
   const fetchProfile = async () => {
+    if (!token) return;
 
     try {
-
-      const res = await fetch("http://localhost:4000/profile", {
+      const res = await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/profile`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
       });
+
+      if (res.status === 401) {
+        localStorage.removeItem("token");
+        navigate("/login");
+        return;
+      }
+
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
 
       const data = await res.json();
 
@@ -55,8 +65,11 @@ const Profile = () => {
 
     } catch (err) {
       console.log(err);
+      if (err.message && err.message.includes("401")) {
+        localStorage.removeItem("token");
+        navigate("/login");
+      }
     }
-
   };
 
   useEffect(() => {
@@ -67,7 +80,7 @@ const Profile = () => {
 
   const deleteAddress = async (id) => {
 
-    await fetch(`http://localhost:4000/profile/address/${id}`, {
+    await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/profile/address/${id}`, {
       method: "DELETE",
       headers: {
         Authorization: `Bearer ${token}`
@@ -82,7 +95,7 @@ const Profile = () => {
 
   const setDefault = async (id) => {
 
-    await fetch(`http://localhost:4000/profile/address/default/${id}`, {
+    await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/profile/address/default/${id}`, {
       method: "PUT",
       headers: {
         Authorization: `Bearer ${token}`
@@ -153,7 +166,7 @@ const Profile = () => {
       const formData = new FormData();
       formData.append("avatar", blob);
 
-      const res = await fetch("http://localhost:4000/profile/avatar", {
+      const res = await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/profile/avatar`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`
@@ -174,7 +187,7 @@ const Profile = () => {
 
   const updateProfile = async () => {
 
-    const res = await fetch("http://localhost:4000/profile", {
+    const res = await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/profile`, {
       method: "PUT",
       headers: {
         "Content-Type": "application/json",
@@ -182,6 +195,12 @@ const Profile = () => {
       },
       body: JSON.stringify(form)
     });
+
+    if (res.status === 401) {
+      localStorage.removeItem("token");
+      navigate("/login");
+      return;
+    }
 
     const data = await res.json();
 

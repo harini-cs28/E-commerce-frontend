@@ -27,7 +27,7 @@ const AddAddress = () => {
 
     try {
 
-      await fetch("http://localhost:4000/profile/address",{
+      await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/profile/address`,{
         method:"POST",
         headers:{
           "Content-Type":"application/json",
@@ -116,7 +116,6 @@ const AddAddress = () => {
 
     </div>
   );
-
 };
 
 export default AddAddress;

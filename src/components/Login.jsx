@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, Link } from "react-router";
 import axios from "axios";
 import { ToastContainer, toast } from "react-toastify";
 
@@ -10,12 +10,11 @@ const Login = () => {
 
   const submit = async (e) => {
     e.preventDefault();
-
     try {
-      const { data } = await axios.post("http://localhost:4000/auth/login", {
-        email,
-        password,
-      });
+      const { data } = await axios.post(
+        `http://${import.meta.env.VITE_API_BASE_URL}/auth/login`,
+        { email, password }
+      );
 
       localStorage.setItem("token", data.token);
       localStorage.setItem("user", JSON.stringify(data.user));
@@ -33,104 +32,35 @@ const Login = () => {
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-6 relative"
-      style={{
-        backgroundImage:
-          "url('https://i.pinimg.com/1200x/31/80/97/318097cca3f05daa469f2af119506d1e.jpg')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
-      {/* ✨ Warmer Luxury Overlay (Updated Here) */}
+    <div className="min-h-screen flex items-center justify-center px-6 relative" style={{ backgroundImage: "url('https://i.pinimg.com/1200x/31/80/97/318097cca3f05daa469f2af119506d1e.jpg')", backgroundSize: "cover", backgroundPosition: "center" }}>
       <div className="absolute inset-0 bg-[#F8F5F2]/70 backdrop-blur-sm"></div>
 
-      {/* Login Card */}
-      <form
-        onSubmit={submit}
-        className="relative z-10 w-full max-w-md
-        bg-white/95 backdrop-blur-md
-        p-10 rounded-3xl shadow-2xl
-        border border-white/40"
-      >
-        {/* Brand */}
+      <form onSubmit={submit} className="relative z-10 w-full max-w-md bg-white/95 backdrop-blur-md p-10 rounded-3xl shadow-2xl border border-white/40">
         <div className="text-center mb-6">
           <h1 className="text-2xl font-extrabold tracking-wide">
             <span className="text-black">Urban</span>
             <span className="text-[#B76E79]">Style</span>
           </h1>
         </div>
+        <h2 className="text-3xl font-bold text-gray-900 text-center mb-2">Welcome Back</h2>
+        <p className="text-sm text-gray-500 text-center mb-8">Login to continue shopping</p>
 
-        {/* Title */}
-        <h2 className="text-3xl font-bold text-gray-900 text-center mb-2">
-          Welcome Back
-        </h2>
-        <p className="text-sm text-gray-500 text-center mb-8">
-          Login to continue shopping
-        </p>
-
-        {/* Email */}
         <div className="mb-5">
-          <input
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-4 rounded-xl border border-gray-300
-            focus:outline-none focus:ring-2 focus:ring-[#B76E79]
-            transition"
-            required
-          />
+          <input type="email" placeholder="Enter your email" value={email} onChange={(e)=>setEmail(e.target.value)} className="w-full p-4 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#B76E79] transition" required />
         </div>
-
-        {/* Password */}
         <div className="mb-3">
-          <input
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-4 rounded-xl border border-gray-300
-            focus:outline-none focus:ring-2 focus:ring-[#B76E79]
-            transition"
-            required
-          />
+          <input type="password" placeholder="Enter your password" value={password} onChange={(e)=>setPassword(e.target.value)} className="w-full p-4 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#B76E79] transition" required />
         </div>
+        <div className="text-right mb-6"><Link to="/forgot-password" className="text-sm text-[#B76E79] cursor-pointer hover:underline">Forgot password?</Link></div>
 
-        <div className="text-right mb-6">
-          <span className="text-sm text-[#B76E79] cursor-pointer hover:underline">
-            Forgot password?
-          </span>
-        </div>
+        <button type="submit" className="w-full py-4 rounded-xl font-semibold bg-black text-white hover:bg-[#B76E79] hover:text-black transition duration-300">Log In</button>
 
-        {/* Button */}
-        <button
-          type="submit"
-          className="w-full py-4 rounded-xl font-semibold
-          bg-black text-white
-          hover:bg-[#B76E79] hover:text-black
-          transition duration-300"
-        >
-          Log In
-        </button>
-
-        {/* Register */}
         <p className="text-sm text-center text-gray-600 mt-8">
-          New user?{" "}
-          <span
-            onClick={() => navigate("/register")}
-            className="text-[#B76E79] font-medium cursor-pointer hover:underline"
-          >
-            Create account
-          </span>
+          New user? <span onClick={()=>navigate("/register")} className="text-[#B76E79] font-medium cursor-pointer hover:underline">Create account</span>
         </p>
       </form>
 
-      <ToastContainer
-        position="top-right"
-        autoClose={2000}
-        theme="light"
-      />
+      <ToastContainer position="top-right" autoClose={2000} theme="light" />
     </div>
   );
 };

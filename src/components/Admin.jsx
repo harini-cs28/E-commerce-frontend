@@ -6,7 +6,10 @@ import {
   Package,
   ShoppingCart,
   LogOut,
-  User
+  User,
+  Settings,
+  Tag,
+  Box
 } from "lucide-react";
 
 const Admin = () => {
@@ -19,6 +22,8 @@ const Admin = () => {
 
   const handleLogout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    localStorage.removeItem("role");
     navigate("/login");
   };
 
@@ -29,19 +34,34 @@ const Admin = () => {
       icon: <LayoutDashboard size={18} />
     },
     {
+      name: "Products",
+      path: "/admin/manage-products",
+      icon: <Package size={18} />
+    },
+    {
       name: "Add Product",
       path: "/admin/add-product",
       icon: <PlusCircle size={18} />
     },
     {
-      name: "Manage Products",
-      path: "/admin/manage-products",
-      icon: <Package size={18} />
+      name: "Categories",
+      path: "/admin/categories",
+      icon: <Tag size={18} />
+    },
+    {
+      name: "Inventory",
+      path: "/admin/inventory",
+      icon: <Box size={18} />
     },
     {
       name: "Orders",
       path: "/admin/orders",
       icon: <ShoppingCart size={18} />
+    },
+    {
+      name: "Profile",
+      path: "/admin/profile",
+      icon: <Settings size={18} />
     }
   ];
 
@@ -56,7 +76,7 @@ const Admin = () => {
   const fetchProducts = async () => {
     try {
 
-      const res = await fetch("http://localhost:4000/products");
+      const res = await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/products`);
       const data = await res.json();
 
       setProducts(Array.isArray(data) ? data : []);
@@ -71,7 +91,7 @@ const Admin = () => {
 
       const token = localStorage.getItem("token");
 
-      const res = await fetch("http://localhost:4000/orders/admin", {
+      const res = await fetch(`http://${import.meta.env.VITE_API_BASE_URL}/orders/admin`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
